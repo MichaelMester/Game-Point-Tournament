@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f1">
-  <title>נקודת פתיחה | הרשמה לטורנירי טניס שולחן</title>
+  <title>Game point | הרשמה לטורנירי טניס שולחן</title>
   <style>
     :root {
       font-family: Arial, sans-serif;
@@ -110,8 +110,10 @@
     .register-button, .players-button {
       flex: 1 1 130px; min-height: 46px; border-radius: 10px; font-weight: 700; padding: 10px 14px;
     }
-    .register-button { background: #143b30; border: 1px solid #143b30; color: #fff; }
-    .register-button:hover:not(:disabled) { background: #285447; }
+    .register-button { background: #176b3a; border: 1px solid #176b3a; color: #fff; }
+    .register-button:hover:not(:disabled) { background: #11542d; }
+    .register-button.cancel-button { background: #b42318; border-color: #b42318; }
+    .register-button.cancel-button:hover:not(:disabled) { background: #8e1c14; }
     .players-button { background: #fff; border: 1px solid #cbd9ca; color: #1b382d; }
     .players-button:hover { background: #f0f5eb; }
     .players-list { margin: 18px 0 0; padding: 16px 24px 0 0; border-top: 1px solid #e8eee6; color: #425d50; line-height: 1.8; overflow-wrap: anywhere; }
@@ -130,7 +132,7 @@
     <aside class="intro" aria-label="ברוכים הבאים">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">✳</span>
-        <span>נקודת פתיחה</span>
+        <span dir="ltr">Game point</span>
       </div>
       <div class="intro-content">
         <span class="eyebrow">המקום שלכם על השולחן</span>
@@ -145,7 +147,7 @@
       <div class="panel">
         <div class="brand mobile-brand">
           <span class="brand-mark" aria-hidden="true">✳</span>
-          <span>נקודת פתיחה</span>
+          <span dir="ltr">Game point</span>
         </div>
         <div id="auth-view">
           <p class="kicker">נעים להכיר</p>
@@ -194,7 +196,7 @@
         <div id="welcome-view" hidden>
           <header class="tournament-header">
             <div class="tournament-header-inner">
-              <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>נקודת פתיחה</span></div>
+              <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span dir="ltr">Game point</span></div>
               <button type="button" id="signout-button" class="secondary-button">יציאה מהחשבון</button>
             </div>
           </header>
@@ -339,8 +341,8 @@
         actions.className = "tournament-actions";
         const register = document.createElement("button");
         register.type = "button";
-        register.className = "register-button";
         const registeredPlayer = tournament.players_list.find((player) => player.uid === auth.currentUser.uid);
+        register.className = registeredPlayer ? "register-button cancel-button" : "register-button";
         register.textContent = registeredPlayer ? "בטל רישום" : "הרשמה לטורניר";
         register.disabled = registeringTournament !== null;
         register.addEventListener("click", () => updateTournamentRegistration(tournament.id, registeredPlayer));
