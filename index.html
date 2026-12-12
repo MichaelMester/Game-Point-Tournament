@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f1">
+  <title>נקודת פתיחה | הרשמה לטורנירי טניס שולחן</title>
+  <style>
+    :root {
+      font-family: Arial, sans-serif;
+      color: #172f28;
+      background: #f5f7f1;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .58; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #b5d968;
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    .page { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+    .intro {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(32px, 6vw, 88px);
+      background: #143b30;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+    }
+    .brand { display: inline-flex; gap: 12px; align-items: center; font-weight: 700; font-size: 19px; }
+    .brand-mark {
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border: 1px solid #789487; border-radius: 14px; color: #c8ed80;
+    }
+    .intro-content { position: relative; z-index: 1; max-width: 520px; padding: 70px 0; }
+    .eyebrow {
+      display: inline-block; color: #c8ed80; font-size: 13px;
+      font-weight: 700; letter-spacing: .03em; margin-bottom: 20px;
+    }
+    .intro h1 { font-size: clamp(42px, 5vw, 68px); line-height: 1.15; margin: 0 0 22px; }
+    .intro h1 span { color: #c8ed80; }
+    .intro p { color: #d3e2d9; font-size: 18px; line-height: 1.8; max-width: 390px; margin: 0; }
+    .intro-footer { color: #b6ccbf; font-size: 13px; position: relative; z-index: 1; }
+    .court {
+      position: absolute; width: 470px; height: 470px; left: -175px; bottom: -155px;
+      border: 1px solid rgba(200, 237, 128, .28); border-radius: 50%;
+    }
+    .court::before, .court::after {
+      content: ""; position: absolute; border: 1px solid rgba(200, 237, 128, .2); border-radius: 50%;
+    }
+    .court::before { inset: 44px; }
+    .court::after { inset: 88px; }
+    .main { display: grid; place-items: center; padding: 48px 24px; }
+    .panel { width: min(100%, 430px); }
+    .mobile-brand { display: none; margin-bottom: 38px; }
+    .mobile-brand .brand-mark { background: #143b30; border-color: #143b30; }
+    .kicker { color: #608070; font-weight: 700; font-size: 13px; margin: 0 0 12px; }
+    h2 { color: #18372d; font-size: clamp(30px, 4vw, 38px); line-height: 1.2; margin: 0 0 12px; }
+    .description { color: #63776c; line-height: 1.7; margin: 0 0 28px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: #e8eee6; border-radius: 12px; margin-bottom: 28px; }
+    .tab { border: 0; border-radius: 9px; color: #667b6e; background: transparent; padding: 12px; font-weight: 700; }
+    .tab[aria-selected="true"] { background: #fff; color: #18372d; box-shadow: 0 2px 8px #18372d12; }
+    .field { margin-bottom: 18px; }
+    label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    input {
+      width: 100%; border: 1px solid #d5dfd4; background: #fff; border-radius: 10px;
+      padding: 14px 15px; color: #18372d; min-height: 50px;
+    }
+    input::placeholder { color: #98a99c; }
+    input[type="date"], input[type="tel"] { text-align: right; }
+    .field-help { color: #718477; font-size: 12px; line-height: 1.5; margin: 6px 0 0; }
+    .google-button, .secondary-button {
+      width: 100%; min-height: 52px; border: 1px solid #cbd9ca; border-radius: 10px;
+      background: #fff; color: #1b382d; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+    }
+    .google-button:hover:not(:disabled), .secondary-button:hover:not(:disabled) { background: #f0f5eb; }
+    .google-icon { width: 20px; height: 20px; flex: none; }
+    .notice { margin: 18px 0 0; color: #718477; font-size: 13px; line-height: 1.7; }
+    .status { padding: 12px 14px; border-radius: 9px; margin: 0 0 18px; line-height: 1.6; font-size: 14px; }
+    .status.error { background: #fff0ed; color: #a43126; }
+    .status.info { background: #e8f2de; color: #345638; }
+    .success-icon {
+      display: grid; place-items: center; width: 54px; height: 54px;
+      border-radius: 18px; background: #e2f1cc; color: #315a2b; font-size: 26px; margin-bottom: 24px;
+    }
+    .page.tournament-page { display: block; }
+    .page.tournament-page .intro { display: none; }
+    .page.tournament-page .main { display: block; padding: 0; }
+    .page.tournament-page .panel { width: 100%; }
+    .page.tournament-page .mobile-brand { display: none; }
+    .tournament-header { background: #143b30; color: #fff; padding: 24px max(24px, calc((100% - 1100px) / 2)); }
+    .tournament-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .tournament-header .secondary-button { width: auto; min-height: 42px; padding: 8px 18px; background: transparent; color: #fff; border-color: #789487; }
+    .tournament-header .secondary-button:hover:not(:disabled) { background: #285447; }
+    .tournament-content { max-width: 1148px; margin: auto; padding: 52px 24px 80px; }
+    .tournament-content h2 { margin-bottom: 10px; }
+    .tournament-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+    .tournament-card { background: #fff; border: 1px solid #dce6db; border-radius: 16px; padding: 24px; }
+    .tournament-card h3 { margin: 0 0 16px; color: #18372d; font-size: 21px; overflow-wrap: anywhere; }
+    .tournament-date { color: #63776c; margin: 0 0 22px; }
+    .tournament-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .register-button, .players-button {
+      flex: 1 1 130px; min-height: 46px; border-radius: 10px; font-weight: 700; padding: 10px 14px;
+    }
+    .register-button { background: #143b30; border: 1px solid #143b30; color: #fff; }
+    .register-button:hover:not(:disabled) { background: #285447; }
+    .players-button { background: #fff; border: 1px solid #cbd9ca; color: #1b382d; }
+    .players-button:hover { background: #f0f5eb; }
+    .players-list { margin: 18px 0 0; padding: 16px 24px 0 0; border-top: 1px solid #e8eee6; color: #425d50; line-height: 1.8; overflow-wrap: anywhere; }
+    .players-empty { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #e8eee6; color: #63776c; }
+    @media (max-width: 760px) {
+      .page { display: block; }
+      .intro { display: none; }
+      .main { min-height: 100vh; padding: 32px 22px 48px; align-items: start; }
+      .panel { margin: auto; }
+      .mobile-brand { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <aside class="intro" aria-label="ברוכים הבאים">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>נקודת פתיחה</span>
+      </div>
+      <div class="intro-content">
+        <span class="eyebrow">המקום שלכם על השולחן</span>
+        <h1>המשחק הבא<br><span>מתחיל כאן.</span></h1>
+        <p>כל מה שצריך כדי להצטרף לעולם טורנירי טניס השולחן, במקום אחד.</p>
+      </div>
+      <div class="intro-footer">לטניס שולחן יש מקום לכולם.</div>
+      <div class="court" aria-hidden="true"></div>
+    </aside>
+
+    <main class="main">
+      <div class="panel">
+        <div class="brand mobile-brand">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>נקודת פתיחה</span>
+        </div>
+        <div id="auth-view">
+          <p class="kicker">נעים להכיר</p>
+          <h2 id="heading">טוב לראות אותך שוב</h2>
+          <p class="description" id="description">מתחברים עם חשבון Google וממשיכים למשחק.</p>
+
+          <div class="tabs" role="tablist" aria-label="כניסה או הרשמה">
+            <button type="button" class="tab" id="signin-tab" role="tab" aria-selected="true" aria-controls="auth-panel" disabled>כניסה</button>
+            <button type="button" class="tab" id="signup-tab" role="tab" aria-selected="false" aria-controls="auth-panel" tabindex="-1" disabled>הרשמה</button>
+          </div>
+
+          <div id="status" class="status error" role="status" aria-live="polite">שירות ההתחברות עדיין לא נטען. יש לוודא שיש חיבור לאינטרנט.</div>
+          <div id="auth-panel" role="tabpanel" aria-labelledby="signin-tab">
+            <form id="auth-form">
+              <div id="registration-fields" hidden>
+                <div class="field">
+                  <label for="full-name">שם מלא בעברית *</label>
+                  <input id="full-name" name="fullName" type="text" autocomplete="name" placeholder="למשל, ישראל ישראלי" maxlength="100">
+                  <p class="field-help">יש להזין שם פרטי ושם משפחה באותיות עבריות.</p>
+                </div>
+                <div class="field">
+                  <label for="birth-date">תאריך לידה *</label>
+                  <input id="birth-date" name="birthDate" type="date" autocomplete="bday">
+                </div>
+                <div class="field">
+                  <label for="phone">מספר טלפון *</label>
+                  <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="מספר הטלפון שלך" maxlength="25" aria-describedby="phone-help">
+                  <p class="field-help" id="phone-help">אפשר להזין גם קידומת בינלאומית.</p>
+                </div>
+              </div>
+              <button type="submit" class="google-button" id="google-button" disabled>
+                <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.42 13.72 17.73 9.5 24 9.5z"/>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94a11.05 11.05 0 0 1-4.78 7.25l7.73 6c4.51-4.18 7.09-10.34 7.09-17.72z"/>
+                  <path fill="#FBBC05" d="M10.53 28.59a14.41 14.41 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56z"/>
+                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.73l-7.73-6c-2.15 1.44-4.92 2.28-8.16 2.28-6.27 0-11.58-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                <span id="button-label">כניסה עם Google</span>
+              </button>
+            </form>
+            <p class="notice" id="notice">אין צורך בסיסמה נוספת. נשתמש בחשבון Google שלך לכניסה מאובטחת.</p>
+            <button type="button" id="cancel-registration" class="secondary-button" hidden>יציאה והחלפת חשבון</button>
+          </div>
+        </div>
+
+        <div id="welcome-view" hidden>
+          <header class="tournament-header">
+            <div class="tournament-header-inner">
+              <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>נקודת פתיחה</span></div>
+              <button type="button" id="signout-button" class="secondary-button">יציאה מהחשבון</button>
+            </div>
+          </header>
+          <section class="tournament-content" aria-labelledby="tournaments-heading">
+            <p class="kicker" id="welcome-heading"></p>
+            <h2 id="tournaments-heading">הטורנירים הקרובים</h2>
+            <p class="description">בחרו טורניר, הצטרפו למשחק וצפו ברשימת המשתתפים.</p>
+            <div id="welcome-status" class="status info" role="status" aria-live="polite">טוענים את הטורנירים...</div>
+            <div id="tournament-list" class="tournament-list"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDwf3T34MAOYaK6qFupaFJx6EimQr71AoM",
+      authDomain: "gamepointtournament.firebaseapp.com",
+      projectId: "gamepointtournament",
+      storageBucket: "gamepointtournament.firebasestorage.app",
+      messagingSenderId: "525452070999",
+      appId: "1:525452070999:web:d49c04bffabbfcb6ae9312",
+      measurementId: "G-S6HT5P63JD"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const form = $("auth-form");
+    const fields = $("registration-fields");
+    const inputs = [$("full-name"), $("birth-date"), $("phone")];
+    const tabs = [$("signin-tab"), $("signup-tab")];
+    let mode = "signin";
+    let pendingUser = null;
+    let busy = false;
+    let auth;
+    let db;
+    let stopTournaments = null;
+    let currentProfile = null;
+    let registeringTournament = null;
+    let latestTournaments = null;
+    const expandedTournaments = new Set();
+
+    function showStatus(message, kind = "error") {
+      const status = $("status");
+      status.textContent = message;
+      status.className = `status ${kind}`;
+      status.hidden = !message;
+    }
+
+    function setBusy(value) {
+      busy = value;
+      $("google-button").disabled = value || !auth || !db;
+      tabs.forEach((tab) => { tab.disabled = value || !auth || !db; });
+      $("signout-button").disabled = value;
+      $("cancel-registration").disabled = value;
+      inputs.forEach((input) => { input.disabled = value; });
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const registering = mode === "signup";
+      fields.hidden = !registering;
+      inputs.forEach((input) => { input.required = registering; });
+      tabs.forEach((tab, index) => {
+        const selected = index === (registering ? 1 : 0);
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      $("auth-panel").setAttribute("aria-labelledby", registering ? "signup-tab" : "signin-tab");
+      $("heading").textContent = registering ? "בואו נתחיל להכיר" : "טוב לראות אותך שוב";
+      $("description").textContent = registering
+        ? "כמה פרטים קטנים וחיבור עם Google, ואפשר להתחיל."
+        : "מתחברים עם חשבון Google וממשיכים למשחק.";
+      $("button-label").textContent = pendingUser ? "שמירת הפרטים והמשך" : registering ? "הרשמה עם Google" : "כניסה עם Google";
+      $("notice").textContent = pendingUser
+        ? "חשבון Google כבר מחובר. יש להשלים את הפרטים כדי להמשיך."
+        : "אין צורך בסיסמה נוספת. נשתמש בחשבון Google שלך לכניסה מאובטחת.";
+      $("cancel-registration").hidden = !pendingUser;
+      showStatus("");
+    }
+
+    function showWelcome(profile) {
+      pendingUser = null;
+      currentProfile = profile;
+      $("welcome-heading").textContent = `נעים להכיר, ${profile.fullName}!`;
+      $("auth-view").hidden = true;
+      $("welcome-view").hidden = false;
+      document.querySelector(".page").classList.add("tournament-page");
+      loadTournaments();
+    }
+
+    function tournamentStatus(message, kind = "info") {
+      const status = $("welcome-status");
+      status.textContent = message;
+      status.className = `status ${kind}`;
+      status.hidden = !message;
+    }
+
+    function tournamentToday() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function validTournamentDate(value) {
+      if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const date = new Date(`${value}T00:00:00Z`);
+      return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    }
+
+    function renderTournaments(snapshot, preserveStatus = false) {
+      if (!auth.currentUser) return;
+      latestTournaments = snapshot;
+      const container = $("tournament-list");
+      container.replaceChildren();
+      const tournaments = [];
+      let invalidCount = 0;
+      snapshot.forEach((item) => {
+        const data = item.data();
+        if (typeof data.name !== "string" || !data.name.trim() || !validTournamentDate(data.date) ||
+            !Array.isArray(data.players_list) || data.players_list.some((player) =>
+              !player || typeof player.uid !== "string" || typeof player.fullName !== "string")) {
+          invalidCount++;
+          console.error("Invalid tournament document:", item.id);
+          return;
+        }
+        if (data.date >= tournamentToday()) tournaments.push({ ...data, id: item.id });
+      });
+      tournaments.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "he"));
+      for (const tournament of tournaments) {
+        const card = document.createElement("article");
+        card.className = "tournament-card";
+        const title = document.createElement("h3");
+        title.textContent = tournament.name;
+        const date = document.createElement("p");
+        date.className = "tournament-date";
+        const [year, month, day] = tournament.date.split("-");
+        date.textContent = `תאריך: ${day}.${month}.${year}`;
+        const actions = document.createElement("div");
+        actions.className = "tournament-actions";
+        const register = document.createElement("button");
+        register.type = "button";
+        register.className = "register-button";
+        const registeredPlayer = tournament.players_list.find((player) => player.uid === auth.currentUser.uid);
+        register.textContent = registeredPlayer ? "בטל רישום" : "הרשמה לטורניר";
+        register.disabled = registeringTournament !== null;
+        register.addEventListener("click", () => updateTournamentRegistration(tournament.id, registeredPlayer));
+        const playersButton = document.createElement("button");
+        playersButton.type = "button";
+        playersButton.className = "players-button";
+        const expanded = expandedTournaments.has(tournament.id);
+        playersButton.textContent = `${expanded ? "הסתרת שחקנים" : "הצגת שחקנים"} (${tournament.players_list.length})`;
+        playersButton.setAttribute("aria-expanded", String(expanded));
+        const players = document.createElement(tournament.players_list.length ? "ol" : "p");
+        players.className = tournament.players_list.length ? "players-list" : "players-empty";
+        players.hidden = !expanded;
+        if (tournament.players_list.length) {
+          tournament.players_list.forEach((player) => {
+            const item = document.createElement("li");
+            item.textContent = player.fullName;
+            players.append(item);
+          });
+        } else {
+          players.textContent = "עדיין לא נרשמו שחקנים.";
+        }
+        playersButton.addEventListener("click", () => {
+          const opening = players.hidden;
+          players.hidden = !opening;
+          playersButton.setAttribute("aria-expanded", String(opening));
+          playersButton.textContent = `${opening ? "הסתרת שחקנים" : "הצגת שחקנים"} (${tournament.players_list.length})`;
+          if (opening) expandedTournaments.add(tournament.id);
+          else expandedTournaments.delete(tournament.id);
+        });
+        actions.append(register, playersButton);
+        card.append(title, date, actions, players);
+        container.append(card);
+      }
+      if (preserveStatus) return;
+      if (invalidCount) {
+        tournamentStatus("חלק מהטורנירים לא הוצגו בגלל נתונים לא תקינים. יש לבדוק את הגדרות הטורנירים.", "error");
+      } else if (!tournaments.length) {
+        tournamentStatus("אין כרגע טורנירים קרובים להרשמה.");
+      } else {
+        tournamentStatus("");
+      }
+    }
+
+    function loadTournaments() {
+      if (stopTournaments) stopTournaments();
+      tournamentStatus("טוענים את הטורנירים...");
+      stopTournaments = onSnapshot(collection(db, "tournament_reg"), renderTournaments, (error) => {
+        console.error("Tournament loading error:", error);
+        $("tournament-list").replaceChildren();
+        tournamentStatus("לא הצלחנו לטעון את הטורנירים. יש לבדוק את החיבור ואת הרשאות Firestore ולרענן את הדף.", "error");
+      });
+    }
+
+    async function updateTournamentRegistration(id, registeredPlayer) {
+      if (registeringTournament || !auth.currentUser || !currentProfile) return;
+      const user = auth.currentUser;
+      registeringTournament = id;
+      $("signout-button").disabled = true;
+      $("tournament-list").querySelectorAll(".register-button").forEach((button) => { button.disabled = true; });
+      tournamentStatus(registeredPlayer ? "מבטלים את הרישום..." : "שומרים את ההרשמה...");
+      try {
+        await updateDoc(doc(db, "tournament_reg", id), {
+          players_list: registeredPlayer
+            ? arrayRemove(registeredPlayer)
+            : arrayUnion({ uid: user.uid, fullName: currentProfile.fullName })
+        });
+        tournamentStatus(registeredPlayer ? "הרישום לטורניר בוטל בהצלחה." : "נרשמת לטורניר בהצלחה.");
+      } catch (error) {
+        console.error("Tournament registration update error:", error);
+        tournamentStatus(registeredPlayer
+          ? "לא הצלחנו לבטל את הרישום. ייתכן שהטורניר הסתיים או שההרשאות אינן מעודכנות."
+          : "לא הצלחנו להשלים את ההרשמה. ייתכן שהטורניר הסתיים או שההרשאות אינן מעודכנות.", "error");
+      } finally {
+        registeringTournament = null;
+        $("signout-button").disabled = false;
+        if (auth.currentUser && auth.currentUser.uid === user.uid) {
+          if (latestTournaments) renderTournaments(latestTournaments, true);
+        }
+      }
+    }
+
+    function today() {
+      const date = new Date();
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function validateProfile() {
+      const fullName = $("full-name").value.trim().replace(/\s+/g, " ");
+      const birthDate = $("birth-date").value;
+      const phone = $("phone").value.trim();
+      $("full-name").setCustomValidity(/^[\u05d0-\u05ea]+(?:[\u05f3\u05f4'"-]?[\u05d0-\u05ea]+)*(?: [\u05d0-\u05ea]+(?:[\u05f3\u05f4'"-]?[\u05d0-\u05ea]+)*)+$/.test(fullName)
+        ? "" : "יש להזין שם פרטי ושם משפחה באותיות עבריות.");
+      $("birth-date").setCustomValidity(birthDate && birthDate <= today() ? "" : "יש לבחור תאריך לידה שאינו בעתיד.");
+      $("phone").setCustomValidity(/^\+?[0-9][0-9 ()-]*$/.test(phone) && phone.replace(/\D/g, "").length >= 7 && phone.replace(/\D/g, "").length <= 15
+        ? "" : "יש להזין מספר טלפון תקין הכולל 7 עד 15 ספרות.");
+      if (!form.reportValidity()) return null;
+      return { fullName, birthDate, phone };
+    }
+
+    function errorMessage(error) {
+      const messages = {
+        "auth/popup-closed-by-user": "חלון ההתחברות נסגר לפני השלמת הכניסה. אפשר לנסות שוב.",
+        "auth/popup-blocked": "הדפדפן חסם את חלון ההתחברות. יש לאפשר חלונות קופצים ולנסות שוב.",
+        "auth/unauthorized-domain": "הכתובת הזו אינה מורשית להתחברות ב-Firebase. יש להוסיף אותה להגדרות האימות.",
+        "auth/operation-not-allowed": "התחברות באמצעות Google אינה מופעלת בפרויקט Firebase.",
+        "auth/network-request-failed": "לא הצלחנו להתחבר לרשת. יש לבדוק את החיבור ולנסות שוב.",
+        "permission-denied": "אין הרשאה לגשת לפרופיל. יש לבדוק את כללי האבטחה של Firestore.",
+        "unavailable": "השירות אינו זמין כרגע. יש לבדוק את החיבור ולנסות שוב."
+      };
+      return messages[error.code] || "לא הצלחנו להשלים את הפעולה. יש לבדוק את הגדרות Firebase ולנסות שוב.";
+    }
+
+    async function openUser(user, profileToSave = null) {
+      const reference = doc(db, "users", user.uid);
+      const snapshot = await getDoc(reference);
+      if (snapshot.exists()) {
+        showWelcome(snapshot.data());
+      } else if (profileToSave) {
+        await setDoc(reference, profileToSave);
+        showWelcome(profileToSave);
+      } else {
+        pendingUser = user;
+        setMode("signup");
+        showStatus("כדי להשלים את ההרשמה, יש למלא את הפרטים הבאים.", "info");
+      }
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        if (pendingUser && index === 0) {
+          showStatus("חשבון Google כבר מחובר. יש להשלים את הפרטים או לצאת מהחשבון.");
+          return;
+        }
+        setMode(index === 0 ? "signin" : "signup");
+      });
+      tab.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          const other = tabs[1 - index];
+          other.click();
+          if (other.getAttribute("aria-selected") === "true") other.focus();
+        }
+      });
+    });
+    inputs.forEach((input) => input.addEventListener("input", () => input.setCustomValidity("")));
+    $("birth-date").max = today();
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy || !auth) return;
+      const profile = mode === "signup" ? validateProfile() : null;
+      if (mode === "signup" && !profile) return;
+      showStatus("");
+      setBusy(true);
+      try {
+        const user = pendingUser || (await signInWithPopup(auth, new GoogleAuthProvider())).user;
+        pendingUser = user;
+        await openUser(user, profile);
+      } catch (error) {
+        console.error("Authentication or profile error:", error);
+        if (auth.currentUser) {
+          pendingUser = auth.currentUser;
+          setMode("signup");
+        }
+        showStatus(errorMessage(error));
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    async function signOutUser() {
+      setBusy(true);
+      $("welcome-status").hidden = true;
+      showStatus("");
+      try {
+        await signOut(auth);
+        pendingUser = null;
+        currentProfile = null;
+        if (stopTournaments) stopTournaments();
+        stopTournaments = null;
+        latestTournaments = null;
+        expandedTournaments.clear();
+        $("tournament-list").replaceChildren();
+        document.querySelector(".page").classList.remove("tournament-page");
+        form.reset();
+        inputs.forEach((input) => input.setCustomValidity(""));
+        $("welcome-view").hidden = true;
+        $("auth-view").hidden = false;
+        setMode("signin");
+      } catch (error) {
+        console.error("Sign-out error:", error);
+        if ($("welcome-view").hidden) {
+          showStatus("לא הצלחנו לצאת מהחשבון. יש לנסות שוב.");
+        } else {
+          $("welcome-status").textContent = "לא הצלחנו לצאת מהחשבון. יש לנסות שוב.";
+          $("welcome-status").hidden = false;
+        }
+      } finally {
+        setBusy(false);
+      }
+    }
+    $("signout-button").addEventListener("click", signOutUser);
+    $("cancel-registration").addEventListener("click", signOutUser);
+
+    const configured = Object.values(firebaseConfig).every((value) => value && !value.includes("YOUR_"));
+    if (!configured) {
+      setBusy(false);
+      showStatus("כדי להפעיל כניסה והרשמה, יש להגדיר את פרטי פרויקט Firebase. הוראות ההגדרה נמצאות בקובץ README.");
+    } else {
+      try {
+        showStatus("");
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        setBusy(true);
+        await auth.authStateReady();
+        if (auth.currentUser) {
+          pendingUser = auth.currentUser;
+          await openUser(auth.currentUser);
+        }
+      } catch (error) {
+        console.error("Firebase initialization error:", error);
+        if (auth && auth.currentUser) {
+          pendingUser = auth.currentUser;
+          setMode("signup");
+        }
+        showStatus(errorMessage(error));
+      } finally {
+        setBusy(false);
+      }
+    }
+  </script>
+</body>
+</html>
