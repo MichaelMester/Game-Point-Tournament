@@ -19,7 +19,7 @@ New users must enter all required details and sign in with Google. Users who sig
 After signing in, users can view upcoming tournaments, see numbered player lists with player names and scores, sort players by clicking the name or score column headers, register themselves, and cancel their own registrations. Create tournament documents in the `tournament_reg` collection through the Firebase Console. Each document must contain:
 
 - `name`: a non-empty tournament name (string).
-- `date`: a valid date string in `YYYY-MM-DD` format.
+- `date`: a valid date string in `YYYY-MM-DD` format, or a Firestore Timestamp.
 - `players_list`: an array, initially empty. Each player object contains `uid`, `fullName`, `phone`, `age`, and `score`. The score is copied from a matching name in `players/all_players`'s `players` array; if no match (or no score) exists, it is stored as an empty string.
 
 The app reads the `players/all_players` document and uses only the matching player's `score`; other fields are not copied into the tournament player entry. This document is readable by signed-in users. Tournament documents are also readable by signed-in users, so phone numbers in `players_list` are visible to signed-in users.

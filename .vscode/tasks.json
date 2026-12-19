@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start local server",
+            "type": "process",
+            "command": "py",
+            "args": ["-u", "-m", "http.server", "8765", "--bind", "127.0.0.1"],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "local-server",
+                "pattern": [
+                    {
+                        "regexp": "^(.*):(\\d+):(\\d+): (.*)$",
+                        "file": 1,
+                        "line": 2,
+                        "column": 3,
+                        "message": 4
+                    }
+                ],
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^Starting local server",
+                    "endsPattern": "^Serving HTTP on "
+                }
+            }
+        }
+    ]
+}
