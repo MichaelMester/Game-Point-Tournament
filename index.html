@@ -116,8 +116,13 @@
     .register-button.cancel-button:hover:not(:disabled) { background: #8e1c14; }
     .players-button { background: #fff; border: 1px solid #cbd9ca; color: #1b382d; }
     .players-button:hover { background: #f0f5eb; }
-    .players-list { margin: 18px 0 0; padding: 16px 24px 0 0; border-top: 1px solid #e8eee6; color: #425d50; line-height: 1.8; overflow-wrap: anywhere; }
-    .players-empty { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid #e8eee6; color: #63776c; }
+    .players-panel { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e8eee6; }
+    .players-list { width: 100%; margin: 0; border-collapse: collapse; color: #425d50; line-height: 1.8; table-layout: fixed; }
+    .players-list th, .players-list td { padding: 8px 10px; border-bottom: 1px solid #e8eee6; text-align: right; overflow-wrap: anywhere; }
+    .players-list th button { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .players-list th:first-child, .players-list td:first-child { width: 48px; text-align: center; }
+    .players-list th:last-child, .players-list td:last-child { width: 80px; text-align: center; }
+    .players-empty { margin: 0; color: #63776c; }
     @media (max-width: 760px) {
       .page { display: block; }
       .intro { display: none; }
@@ -242,6 +247,7 @@
     let registeringTournament = null;
     let latestTournaments = null;
     const expandedTournaments = new Set();
+    const playerSortModes = new Map();
 
     function showStatus(message, kind = "error") {
       const status = $("status");
@@ -309,6 +315,32 @@
       return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
     }
 
+    function sortPlayers(players, sortMode) {
+      const indexedPlayers = players.map((player, index) => ({ player, index }));
+      const compareNames = (a, b) => a.player.fullName.localeCompare(b.player.fullName, "he") || a.index - b.index;
+      if (sortMode === "name-asc" || sortMode === "name-desc") {
+        indexedPlayers.sort(compareNames);
+        if (sortMode === "name-desc") indexedPlayers.reverse();
+      } else if (sortMode === "score-asc" || sortMode === "score-desc") {
+        const scoreFor = (player) => {
+          if (player.score === "" || player.score === null || player.score === undefined) return null;
+          const score = Number(player.score);
+          return Number.isFinite(score) ? score : null;
+        };
+        indexedPlayers.sort((a, b) => {
+          const scoreA = scoreFor(a.player);
+          const scoreB = scoreFor(b.player);
+          if (scoreA === null && scoreB !== null) return 1;
+          if (scoreA !== null && scoreB === null) return -1;
+          if (scoreA !== null && scoreB !== null && scoreA !== scoreB) {
+            return sortMode === "score-desc" ? scoreB - scoreA : scoreA - scoreB;
+          }
+          return compareNames(a, b);
+        });
+      }
+      return indexedPlayers.map(({ player }) => player);
+    }
+
     function renderTournaments(snapshot, preserveStatus = false) {
       if (!auth.currentUser) return;
       latestTournaments = snapshot;
@@ -352,28 +384,81 @@
         const expanded = expandedTournaments.has(tournament.id);
         playersButton.textContent = `${expanded ? "הסתרת שחקנים" : "הצגת שחקנים"} (${tournament.players_list.length})`;
         playersButton.setAttribute("aria-expanded", String(expanded));
-        const players = document.createElement(tournament.players_list.length ? "ol" : "p");
+        const playersPanel = document.createElement("div");
+        playersPanel.className = "players-panel";
+        playersPanel.hidden = !expanded;
+        const players = document.createElement(tournament.players_list.length ? "table" : "p");
         players.className = tournament.players_list.length ? "players-list" : "players-empty";
-        players.hidden = !expanded;
         if (tournament.players_list.length) {
-          tournament.players_list.forEach((player) => {
-            const item = document.createElement("li");
-            item.textContent = player.fullName;
-            players.append(item);
+          const header = document.createElement("thead");
+          const headerRow = document.createElement("tr");
+          ["#", "שם השחקן", "ניקוד"].forEach((label, index) => {
+            const cell = document.createElement("th");
+            cell.scope = "col";
+            if (index === 0) {
+              cell.textContent = label;
+              headerRow.append(cell);
+              return;
+            }
+            const sortButton = document.createElement("button");
+            sortButton.type = "button";
+            sortButton.textContent = label;
+            sortButton.addEventListener("click", () => {
+              const currentMode = playerSortModes.get(tournament.id) || "registration";
+              const ascendingMode = index === 1 ? "name-asc" : "score-asc";
+              const descendingMode = index === 1 ? "name-desc" : "score-desc";
+              playerSortModes.set(tournament.id, currentMode === ascendingMode ? descendingMode : ascendingMode);
+              renderPlayerRows();
+              updateSortIndicators();
+            });
+            cell.append(sortButton);
+            headerRow.append(cell);
           });
+          header.append(headerRow);
+          const body = document.createElement("tbody");
+          const updateSortIndicators = () => {
+            const sortMode = playerSortModes.get(tournament.id) || "registration";
+            headerRow.querySelectorAll("th").forEach((cell, index) => {
+              cell.removeAttribute("aria-sort");
+              const button = cell.querySelector("button");
+              if (!button) return;
+              const modes = index === 1 ? ["name-asc", "name-desc"] : ["score-asc", "score-desc"];
+              const activeIndex = modes.indexOf(sortMode);
+              button.textContent = ["שם השחקן", "ניקוד"][index - 1] + (activeIndex === 0 ? " ↑" : activeIndex === 1 ? " ↓" : "");
+              if (activeIndex >= 0) cell.setAttribute("aria-sort", activeIndex === 0 ? "ascending" : "descending");
+            });
+          };
+          const renderPlayerRows = () => {
+            body.replaceChildren();
+            sortPlayers(tournament.players_list, playerSortModes.get(tournament.id) || "registration").forEach((player, index) => {
+              const row = document.createElement("tr");
+              const numberCell = document.createElement("td");
+              numberCell.textContent = String(index + 1);
+              const nameCell = document.createElement("td");
+              nameCell.textContent = player.fullName;
+              const scoreCell = document.createElement("td");
+              scoreCell.textContent = player.score === undefined || player.score === null ? "" : String(player.score);
+              row.append(numberCell, nameCell, scoreCell);
+              body.append(row);
+            });
+          };
+          renderPlayerRows();
+          updateSortIndicators();
+          players.append(header, body);
         } else {
           players.textContent = "עדיין לא נרשמו שחקנים.";
         }
+        playersPanel.append(players);
         playersButton.addEventListener("click", () => {
-          const opening = players.hidden;
-          players.hidden = !opening;
+          const opening = playersPanel.hidden;
+          playersPanel.hidden = !opening;
           playersButton.setAttribute("aria-expanded", String(opening));
           playersButton.textContent = `${opening ? "הסתרת שחקנים" : "הצגת שחקנים"} (${tournament.players_list.length})`;
           if (opening) expandedTournaments.add(tournament.id);
           else expandedTournaments.delete(tournament.id);
         });
         actions.append(register, playersButton);
-        card.append(title, date, actions, players);
+        card.append(title, date, actions, playersPanel);
         container.append(card);
       }
       if (preserveStatus) return;
@@ -396,18 +481,40 @@
       });
     }
 
+    function normalizePlayerName(name) {
+      return String(name || "").trim().replace(/\s+/g, " ").normalize("NFC");
+    }
+
+    async function getPlayerScore(fullName) {
+      const snapshot = await getDoc(doc(db, "players", "all_players"));
+      if (!snapshot.exists()) return "";
+      const players = snapshot.data().players;
+      if (!Array.isArray(players)) return "";
+      const normalizedName = normalizePlayerName(fullName);
+      const player = players.find((candidate) =>
+        candidate && typeof candidate.name === "string" &&
+        normalizePlayerName(candidate.name) === normalizedName);
+      return player && player.score !== undefined && player.score !== null ? player.score : "";
+    }
+
     async function updateTournamentRegistration(id, registeredPlayer) {
       if (registeringTournament || !auth.currentUser || !currentProfile) return;
       const user = auth.currentUser;
+      const age = registeredPlayer ? null : calculateAge(currentProfile.birthDate);
+      if (!registeredPlayer && age === null) {
+        tournamentStatus("לא ניתן לחשב את הגיל לפי תאריך הלידה בפרופיל.", "error");
+        return;
+      }
       registeringTournament = id;
       $("signout-button").disabled = true;
       $("tournament-list").querySelectorAll(".register-button").forEach((button) => { button.disabled = true; });
       tournamentStatus(registeredPlayer ? "מבטלים את הרישום..." : "שומרים את ההרשמה...");
       try {
+        const score = registeredPlayer ? "" : await getPlayerScore(currentProfile.fullName);
         await updateDoc(doc(db, "tournament_reg", id), {
           players_list: registeredPlayer
             ? arrayRemove(registeredPlayer)
-            : arrayUnion({ uid: user.uid, fullName: currentProfile.fullName })
+            : arrayUnion({ uid: user.uid, fullName: currentProfile.fullName, phone: currentProfile.phone, age, score })
         });
         tournamentStatus(registeredPlayer ? "הרישום לטורניר בוטל בהצלחה." : "נרשמת לטורניר בהצלחה.");
       } catch (error) {
@@ -430,6 +537,18 @@
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
       return `${year}-${month}-${day}`;
+    }
+
+    function calculateAge(birthDate) {
+      if (typeof birthDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) return null;
+      const [year, month, day] = birthDate.split("-").map(Number);
+      const birthday = new Date(year, month - 1, day);
+      if (birthday.getFullYear() !== year || birthday.getMonth() !== month - 1 || birthday.getDate() !== day) return null;
+      const currentDate = new Date();
+      let age = currentDate.getFullYear() - year;
+      if (currentDate.getMonth() < month - 1 ||
+          (currentDate.getMonth() === month - 1 && currentDate.getDate() < day)) age--;
+      return age >= 0 ? age : null;
     }
 
     function validateProfile() {
@@ -528,6 +647,7 @@
         stopTournaments = null;
         latestTournaments = null;
         expandedTournaments.clear();
+        playerSortModes.clear();
         $("tournament-list").replaceChildren();
         document.querySelector(".page").classList.remove("tournament-page");
         form.reset();
